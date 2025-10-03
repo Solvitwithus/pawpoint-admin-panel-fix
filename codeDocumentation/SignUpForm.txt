@@ -1,0 +1,164 @@
+Got it ✅ — here’s a **comprehensive code documentation** for your `SignUpForm.tsx`.
+I’ll explain **what each section does, inputs, outputs, and flow** in a way that you or another developer can easily maintain/extend it later.
+
+---
+
+# 📄 Code Documentation — `SignUpForm`
+
+## Overview
+
+This component is a **React Native sign-up form** that allows users to:
+
+* Fill in basic details (`username`, `password`, `phone numbers`, `email`, `address`)
+* Upload files to **Supabase Storage**:
+
+  * Profile picture
+  * Curriculum Vitae (CV)
+  * Other documents
+* Select a **role** (`admin`, `manager`, `staff`)
+* Submit the form to a backend API endpoint
+
+It integrates **Supabase** for file storage and **Expo Document/Image Picker** for selecting files.
+
+---
+
+## 🔑 Key Modules Imported
+
+* `@react-native-picker/picker`: Provides a dropdown for selecting user roles.
+* `@supabase/supabase-js`: Used to create the Supabase client for storage operations.
+* `expo-document-picker`: Lets the user pick documents (PDF, DOC, DOCX).
+* `expo-image-picker`: Lets the user pick an image from their gallery.
+* `react`: State management with `useState`.
+* `react-native`: Provides UI components like `TextInput`, `View`, `TouchableOpacity`, `ScrollView`, etc.
+
+---
+
+## 🔧 Supabase Setup
+
+```ts
+const supabase = createClient(
+  process.env.EXPO_PUBLIC_SUPABASE_URL || "",
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || ""
+);
+
+const BUCKET_NAME = "paw"; 
+```
+
+* Initializes Supabase client using environment variables (`SUPABASE_URL` and `SUPABASE_ANON_KEY`).
+* Sets a storage bucket name (`paw`).
+
+---
+
+## 🧩 State Variables
+
+* **User data:**
+
+  * `username`, `password`, `phone1`, `phone2`, `email`, `address`
+* **File uploads:**
+
+  * `picture`: Supabase URL for uploaded profile picture
+  * `cv`: Supabase URL for uploaded CV
+  * `otherDocs`: Supabase URL for uploaded extra documents
+* **Role selection:**
+
+  * `selectedRole`: defaults to `"staff"`
+
+---
+
+## 📷 `handlePickImage()`
+
+* Opens image picker → lets user choose an image.
+* Wraps selected image into `FormData`.
+* Uploads image to Supabase bucket under `pictures/`.
+* If successful → retrieves and stores **public URL** in `picture`.
+
+⚡ Example upload path:
+
+```
+pictures/picture_1693328827321.jpg
+```
+
+---
+
+## 📑 `handlePickDocument(setFile)`
+
+* Opens document picker → lets user select a file (PDF, DOC, DOCX).
+* Reads file info (`uri`, `name`, `mimeType`).
+* Uploads file to Supabase bucket under `docs/`.
+* If successful → retrieves and stores **public URL** in either `cv` or `otherDocs`, depending on which upload triggered it.
+
+⚡ Example upload path:
+
+```
+docs/1693328827321_BusinessRegistration.pdf
+```
+
+---
+
+## 🚀 `handleSubmit()`
+
+* Validates required fields (`username`, `password`, `email`).
+* Collects all form data (text inputs + Supabase file URLs).
+* Sends `POST` request to your backend API endpoint (`your-backend-url`).
+* If success → shows success alert and logs backend response.
+* If failure → shows error alert.
+
+---
+
+## 🎨 UI Layout
+
+* Wrapped in a `ScrollView` to handle long forms.
+* Sections:
+
+  1. **Username**
+  2. **Password**
+  3. **Phone numbers**
+  4. **Email**
+  5. **Address**
+  6. **Picture Upload button**
+  7. **CV Upload button**
+  8. **Other Documents Upload button**
+  9. **Role Picker (Admin / Manager / Staff)**
+* Submit button at the bottom (`Pressable`).
+
+---
+
+## 📊 Data Flow Summary
+
+1. **User fills form** → enters text and uploads files.
+2. **Uploads handled by Supabase** → files stored in bucket → public URL returned.
+3. **Form submit** → all data bundled into JSON → sent to backend API.
+4. **Backend response** determines whether success/failure message is shown.
+
+---
+
+## 📌 Example Final Payload
+
+```json
+{
+  "username": "johndoe",
+  "password": "mypassword123",
+  "phone1": "+123456789",
+  "phone2": "+987654321",
+  "email": "john@example.com",
+  "address": "123 Main Street",
+  "picture": "https://supabase.co/storage/v1/object/public/paw/pictures/picture_1693328827321.jpg",
+  "cv": "https://supabase.co/storage/v1/object/public/paw/docs/1693328827321_cv.pdf",
+  "otherDocs": "https://supabase.co/storage/v1/object/public/paw/docs/1693328827321_license.pdf",
+  "role": "staff"
+}
+```
+
+---
+
+## ✅ Notes & Best Practices
+
+* Store Supabase credentials in `.env` → **never hardcode them**.
+* Consider **client-side validation** for email/phone formats.
+* Handle **duplicate file names** with unique IDs (`Date.now()` works for now).
+* Replace `"your-backend-url"` with your actual API endpoint.
+* Consider separating **Supabase client setup** into its own file (`supabaseClient.ts`).
+
+---
+
+Would you like me to generate this documentation as a **Markdown README** file (ready to include in your repo) or keep it inline in your code as **JSDoc comments** above each function?

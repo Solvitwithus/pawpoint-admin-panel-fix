@@ -1,0 +1,35 @@
+Step 1: Make bucket public
+-- Run this in SQL Editor
+update storage.buckets
+set public = true
+where name = 'your_bucket_name';
+
+
+This sets your bucket as public.
+
+Step 2: Add policies for read/write
+
+Instead of altering storage.objects, you create RLS (Row-Level Security) policies on it.
+
+Example: allow everyone to read from your bucket
+
+create policy "Public Access - Read"
+on storage.objects
+for select
+using (bucket_id = 'your_bucket_name');
+
+
+Allow everyone to insert (upload):
+
+create policy "Public Access - Insert"
+on storage.objects
+for insert
+with check (bucket_id = 'your_bucket_name');
+
+
+Allow everyone to delete (optional):
+
+create policy "Public Access - Delete"
+on storage.objects
+for delete
+using (bucket_id = 'your_bucket_name');
